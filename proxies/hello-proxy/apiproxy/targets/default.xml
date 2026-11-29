@@ -1,7 +1,7 @@
 <TargetEndpoint name="default">
   <HTTPTargetConnection>
     <SSLInfo><Enabled>true</Enabled></SSLInfo>
-    <!-- الـ backend جاي من Target Server مختلف لكل environment -->
+    <!-- Backend host comes from the "backend" Target Server, defined per environment in resources/edge/env/<env>/targetServers.json -->
     <LoadBalancer>
       <Server name="backend"/>
     </LoadBalancer>
