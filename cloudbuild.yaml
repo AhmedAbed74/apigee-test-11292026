@@ -1,0 +1,42 @@
+# Pipeline for one proxy. The trigger passes the values for the substitutions.
+substitutions:
+  _ORG: liverx-apigee           # Apigee org = GCP project id
+  _ENV: eval                    # Apigee environment
+  _PROXY: hello-proxy           # Folder name under proxies/
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+
+steps:
+# 1) Lint the proxy bundle
+- id: lint
+  name: node:20
+  dir: proxies/${_PROXY}
+  entrypoint: npx
+  args: ['--yes', 'apigeelint', '-s', 'apiproxy', '-f', 'table.js']
+
+# 2) Access token for the build's service account
+- id: token
+  name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+  entrypoint: bash
+  args: ['-c', 'gcloud auth print-access-token > /workspace/token']
+
+# 3) Deploy config (Target Servers + KVMs), then the proxy
+- id: deploy
+  name: maven:3.9-eclipse-temurin-17
+  dir: proxies/${_PROXY}
+  entrypoint: bash
+  args:
+  - -c
+  - |
+    mvn -B clean install -Pgoogleapi \
+      -Dorg=${_ORG} \
+      -Denv=${_ENV} \
+      -Dbearer=$$(cat /workspace/token)
+
+# 4) Smoke test: the new deployment must reach READY in the environment
+- id: smoke-test
+  name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+  dir: proxies/${_PROXY}
+  entrypoint: bash
+  args: ['tests/smoke.sh', '${_ORG}', '${_ENV}', '${_PROXY}']

@@ -1,0 +1,10 @@
+<TargetEndpoint name="default">
+  <HTTPTargetConnection>
+    <SSLInfo><Enabled>true</Enabled></SSLInfo>
+    <!-- الـ backend جاي من Target Server مختلف لكل environment -->
+    <LoadBalancer>
+      <Server name="backend"/>
+    </LoadBalancer>
+    <Path>/get</Path>
+  </HTTPTargetConnection>
+</TargetEndpoint>

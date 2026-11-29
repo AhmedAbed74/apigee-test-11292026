@@ -1,0 +1,9 @@
+[
+  {
+    "name": "backend",
+    "host": "httpbin.org",
+    "port": 443,
+    "isEnabled": true,
+    "sSLInfo": { "enabled": "true" }
+  }
+]

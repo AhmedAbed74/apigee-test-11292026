@@ -1,0 +1,3 @@
+<APIProxy name="hello-proxy">
+  <Description>Sample proxy for CI/CD template</Description>
+</APIProxy>

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>apigee</groupId>
+  <artifactId>hello-proxy</artifactId>
+  <version>1.0</version>
+  <packaging>pom</packaging>
+
+  <profiles>
+    <profile>
+      <id>googleapi</id>
+      <properties>
+        <apigee.profile>${env}</apigee.profile>
+        <apigee.env>${env}</apigee.env>
+        <apigee.org>${org}</apigee.org>
+        <apigee.hosturl>https://apigee.googleapis.com</apigee.hosturl>
+        <apigee.apiversion>v1</apigee.apiversion>
+        <apigee.bearer>${bearer}</apigee.bearer>
+        <apigee.options>override</apigee.options>
+        <apigee.config.options>update</apigee.config.options>
+        <apigee.config.dir>${project.basedir}/resources/edge</apigee.config.dir>
+      </properties>
+    </profile>
+  </profiles>
+
+  <build>
+    <plugins>
+      <!-- نسخ الـ bundle لفولدر target قبل التغليف -->
+      <plugin>
+        <artifactId>maven-resources-plugin</artifactId>
+        <version>3.3.1</version>
+        <executions>
+          <execution>
+            <id>copy-bundle</id>
+            <phase>process-resources</phase>
+            <goals><goal>copy-resources</goal></goals>
+            <configuration>
+              <overwrite>true</overwrite>
+              <encoding>UTF-8</encoding>
+              <outputDirectory>${project.basedir}/target/apiproxy</outputDirectory>
+              <resources><resource><directory>apiproxy</directory></resource></resources>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <!-- Config: بيترفع في مرحلة verify يعني قبل الـ proxy deploy -->
+      <plugin>
+        <groupId>com.apigee.edge.config</groupId>
+        <artifactId>apigee-config-maven-plugin</artifactId>
+        <version>2.9.0</version> <!-- راجع آخر version على Maven Central -->
+        <executions>
+          <execution>
+            <id>config-targetservers</id>
+            <phase>verify</phase>
+            <goals><goal>targetservers</goal></goals>
+          </execution>
+          <execution>
+            <id>config-kvms</id>
+            <phase>verify</phase>
+            <goals><goal>keyvaluemaps</goal></goals>
+          </execution>
+        </executions>
+      </plugin>
+
+      <!-- Proxy: تغليف ثم deploy -->
+      <plugin>
+        <groupId>io.apigee.build-tools.enterprise4g</groupId>
+        <artifactId>apigee-edge-maven-plugin</artifactId>
+        <version>2.5.0</version> <!-- راجع آخر version على Maven Central -->
+        <executions>
+          <execution>
+            <id>configure-bundle</id>
+            <phase>package</phase>
+            <goals><goal>configure</goal></goals>
+          </execution>
+          <execution>
+            <id>deploy-bundle</id>
+            <phase>install</phase>
+            <goals><goal>deploy</goal></goals>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
+</project>

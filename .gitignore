@@ -1,0 +1,13 @@
+# Maven build output
+target/
+
+# Local token / secrets
+token
+*.token
+.env
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
